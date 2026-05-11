@@ -1,0 +1,33 @@
+---
+- name: Deploy monitoring stack
+  hosts: servers
+  become: true
+
+  tasks:
+    - name: Install Docker
+      dnf:
+        name:
+          - docker
+          - docker-compose
+        state: present
+
+    - name: Enable Docker service
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Create project directory
+      file:
+        path: /opt/monitoring-stack
+        state: directory
+
+    - name: Copy project files
+      copy:
+        src: ../
+        dest: /opt/monitoring-stack/
+
+    - name: Start containers
+      command:
+        cmd: docker compose up -d --build
+        chdir: /opt/monitoring-stack
