@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    env:
+      GRAFANA_ADMIN_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Prometheus config and alert rules
+        run: >
+          docker run --rm -v "$PWD/prometheus:/etc/prometheus:ro"
+          --entrypoint promtool prom/prometheus:v3.5.0
+          check config /etc/prometheus/prometheus.yml
+      - name: Start the stack
+        run: docker compose up -d --build
+      - name: Check app, scrape target and dashboard
+        run: |
+          curl -sf --retry 20 --retry-delay 3 --retry-all-errors http://localhost/
+          sleep 20
+          curl -sf http://localhost:9090/api/v1/targets | grep '"health":"up"'
+          curl -sf --retry 20 --retry-delay 3 --retry-all-errors -u "admin:$GRAFANA_ADMIN_PASSWORD" http://localhost:3000/api/dashboards/uid/flask-app > /dev/null
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Check the Ansible playbook
+        run: ansible-playbook -i ansible/inventory.ini ansible/deploy.yml --syntax-check

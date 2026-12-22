@@ -1,0 +1,10 @@
+groups:
+  - name: app
+    rules:
+      - alert: AppDown
+        expr: up{job="flask-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: The Flask app has been unreachable for one minute
