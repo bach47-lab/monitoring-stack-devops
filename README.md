@@ -1,6 +1,6 @@
 # Docker Compose + Nginx + Ansible Monitoring Stack
 
-A production-style DevOps portfolio project using:
+A small DevOps portfolio project using:
 
 - Docker Compose
 - Nginx reverse proxy
@@ -11,16 +11,12 @@ A production-style DevOps portfolio project using:
 
 ## Architecture
 
-```text
-              Internet
-                  |
-               Nginx
-                  |
-           ----------------
-           |              |
-         App         Prometheus
-                            |
-                         Grafana
+```mermaid
+flowchart LR
+    U["User"] --> N["Nginx"] --> A["Flask app"]
+    P["Prometheus + AppDown alert"] -->|scrapes /metrics| A
+    G["Grafana dashboard"] -->|queries| P
+    AN["Ansible"] -.->|deploys| S["Fedora server"]
 ```
 
 ## Stack
@@ -46,6 +42,14 @@ sudo usermod -aG docker $USER
 
 Log out and back in after adding yourself to docker group.
 
+## Set the Grafana password
+
+Create a `.env` file (ignored by Git) before starting:
+
+```bash
+echo "GRAFANA_ADMIN_PASSWORD=choose-a-password" > .env
+```
+
 ## Start services
 
 ```bash
@@ -62,7 +66,7 @@ docker compose up -d --build
 
 ```text
 username: admin
-password: admin
+password: the value from .env
 ```
 
 ## Deploy with Ansible

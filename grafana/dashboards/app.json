@@ -1,0 +1,15 @@
+{
+  "uid": "flask-app",
+  "title": "Flask App",
+  "schemaVersion": 39,
+  "time": { "from": "now-15m", "to": "now" },
+  "refresh": "5s",
+  "panels": [
+    { "id": 1, "type": "stat", "title": "App up", "gridPos": { "x": 0, "y": 0, "w": 6, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "up{job=\"flask-app\"}" } ] },
+    { "id": 2, "type": "timeseries", "title": "Requests per second", "gridPos": { "x": 6, "y": 0, "w": 18, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "rate(app_requests_total[1m])" } ] }
+  ]
+}
