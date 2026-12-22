@@ -15,6 +15,11 @@ jobs:
       GRAFANA_ADMIN_PASSWORD: ci-only-password
     steps:
       - uses: actions/checkout@v4
+      - name: Unit tests (pytest)
+        working-directory: app
+        run: |
+          pip install -r requirements.txt pytest
+          python -m pytest -v
       - name: Check Prometheus config and alert rules
         run: >
           docker run --rm -v "$PWD/prometheus:/etc/prometheus:ro"
